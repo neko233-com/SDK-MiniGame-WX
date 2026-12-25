@@ -1,0 +1,7 @@
+import "../src/Lib.wang" as sdk;
+
+@Test
+fn macro_and_unbound_bridge() {
+    AssertEq(sdk.Macro(), "SDK_MINIGAME_WX");
+    Assert(!sdk.IsBound());
+}

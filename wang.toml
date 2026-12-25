@@ -1,0 +1,6 @@
+[package]
+name = "sdk-minigame-wx"
+version = "0.4.2"
+entry = "src/Lib.wang"
+
+[dependencies]

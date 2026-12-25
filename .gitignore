@@ -1,0 +1,7 @@
+build/
+.wang-tmp/
+*.o
+*.a
+*.so
+*.dylib
+*.exe

@@ -1,0 +1,107 @@
+// Optional WeChat mini-game SDK adapter (SDK_MINIGAME_WX) for WeChat mini-game builds.
+// No host bridge is bound in this pure Wang module: every runtime call returns
+// "unsupported: SDK bridge not bound". No credentials or tokens are logged.
+
+@Version("1")
+
+pub class Config {
+    AppId: string;
+    Region: string;
+    Sandbox: bool;
+}
+
+pub class Request {
+    Action: string;
+    AppId: string;
+    Scene: string;
+    Nonce: string;
+    OrderId: string;
+    AmountCents: int64;
+    Currency: string;
+}
+
+pub class Result {
+    Ok: bool;
+    Code: string;
+    Message: string;
+    Operation: string;
+}
+
+pub class Validation {
+    Ok: bool;
+    Error: string;
+    Signature: string;
+}
+
+pub fn Macro() -> string { return "SDK_MINIGAME_WX"; }
+pub fn AdapterName() -> string { return "SdkMiniGameWx"; }
+pub fn DefaultAction() -> string { return "wechat.login"; }
+pub fn IsBound() -> bool { return false; }
+
+fn Unsupported(operation: string) -> Result {
+    return new Result {
+        Ok: false,
+        Code: "unsupported_bridge",
+        Message: "unsupported: SDK bridge not bound",
+        Operation: operation
+    };
+}
+
+fn Fail(reason: string) -> Validation {
+    return new Validation { Ok: false, Error: reason, Signature: "" };
+}
+
+fn CheckToken(text: string) -> bool {
+    if (text == "" || text.Len() > 128 || text.Trim() != text) { return false; }
+    let allowed: string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-:@";
+    var i: int32 = 0;
+    while (i < text.Len()) {
+        if (!allowed.Contains(text.Substr(i, 1))) { return false; }
+        i += 1;
+    }
+    return true;
+}
+
+pub fn ValidateConfig(config: Config) -> Validation {
+    if (!CheckToken(config.AppId)) { return Fail("bad_app_id"); }
+    if (!CheckToken(config.Region)) { return Fail("bad_region"); }
+    var sandbox: string = "0";
+    if (config.Sandbox) { sandbox = "1"; }
+    return new Validation {
+        Ok: true,
+        Error: "",
+        Signature: "config|wechat_minigame|" + config.AppId + "|" + config.Region + "|" + sandbox
+    };
+}
+
+pub fn BuildRequest(appId: string, scene: string, nonce: string) -> Request {
+    return new Request {
+        Action: DefaultAction(),
+        AppId: appId,
+        Scene: scene,
+        Nonce: nonce,
+        OrderId: "",
+        AmountCents: 0,
+        Currency: "CNY"
+    };
+}
+
+pub fn ValidateRequest(req: Request) -> Validation {
+    if (req.Action != DefaultAction()) { return Fail("bad_action"); }
+    if (!CheckToken(req.AppId)) { return Fail("bad_app_id"); }
+    if (!CheckToken(req.Scene)) { return Fail("bad_scene"); }
+    if (!CheckToken(req.Nonce)) { return Fail("bad_nonce"); }
+    if (req.AmountCents < 0 || req.AmountCents > 100000000000) { return Fail("bad_amount"); }
+    if (req.Currency != "CNY" && req.Currency != "USD") { return Fail("bad_currency"); }
+    if (req.AmountCents > 0 && !CheckToken(req.OrderId)) { return Fail("bad_order_id"); }
+    return new Validation {
+        Ok: true,
+        Error: "",
+        Signature: req.Action + "|" + req.AppId + "|" + req.Scene + "|" + req.Nonce + "|" +
+            req.OrderId + "|" + req.Currency + "|" + ToString(req.AmountCents)
+    };
+}
+
+pub fn Init(config: Config) -> Result { return Unsupported("init"); }
+pub fn Login(req: Request) -> Result { return Unsupported("login"); }
+pub fn Pay(req: Request) -> Result { return Unsupported("pay"); }
