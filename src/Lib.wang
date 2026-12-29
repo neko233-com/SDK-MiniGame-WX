@@ -53,7 +53,7 @@ fn Fail(reason: string) -> Validation {
 
 fn CheckToken(text: string) -> bool {
     if (text == "" || text.Len() > 128 || text.Trim() != text) { return false; }
-    let allowed: string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-:@";
+    const allowed: string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-:@";
     var i: int32 = 0;
     while (i < text.Len()) {
         if (!allowed.Contains(text.Substr(i, 1))) { return false; }
